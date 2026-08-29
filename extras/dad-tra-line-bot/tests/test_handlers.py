@@ -35,10 +35,16 @@ def setup_function() -> None:
 def test_welcome_and_northbound_date_prompt():
     welcome = handle_follow()
     assert "豐原 → 臺北" in welcome.messages[0]["text"]
+    assert "敬老票 2 張" in welcome.messages[0]["text"]
     result = handle_postback("dad", "dir=N", client=FakeTdx())
-    assert "請問哪一天出發" in result.messages[0]["text"]
-    labels = [item["action"]["label"] for item in result.messages[0]["quickReply"]["items"][:3]]
-    assert labels == ["今天", "明天", "後天"]
+    msg = result.messages[0]
+    assert msg["type"] == "flex"
+    assert "請直接點下面按鈕選出發日期" in str(msg)
+    assert "今天" not in str(msg.get("quickReply", {}))
+    assert "明天" not in str(msg.get("quickReply", {}))
+    action = msg["contents"]["footer"]["contents"][0]["action"]
+    assert action["type"] == "datetimepicker"
+    assert action["initial"] == action["max"]
 
 
 def test_full_search_afternoon():
@@ -60,6 +66,8 @@ def test_book_opens_official_site():
     result = handle_postback("dad", "book=142&dir=N&d=2099-01-15", client=client)
     texts = [msg.get("text", "") for msg in result.messages]
     assert any("車次：142" in text for text in texts)
+    assert any("張數：2" in text for text in texts)
+    assert any("敬老票" in text for text in texts)
     assert any("打開台鐵官方訂票" in str(msg) for msg in result.messages)
     uri = result.messages[1]["contents"]["footer"]["contents"][0]["action"]["uri"]
     assert "railway.gov.tw" in uri
@@ -86,7 +94,8 @@ def test_help_with_son_id(monkeypatch):
 
 def test_text_alias_and_user_id():
     result = handle_text("dad", "北上", client=FakeTdx())
-    assert "請問哪一天出發" in result.messages[0]["text"]
+    assert result.messages[0]["type"] == "flex"
+    assert "選出發日期" in str(result.messages[0])
     ident = handle_text("U123", "我的編號")
     assert "U123" in ident.messages[0]["text"]
 

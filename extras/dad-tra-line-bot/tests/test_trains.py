@@ -30,8 +30,8 @@ def test_parse_and_prefer_reserved_trains():
     assert "999" not in numbers
     selected = select_trains(trains, "PM", "2099-01-15")
     assert [train.train_no for train in selected] == ["142", "220", "2183"]
-    assert selected[0].fare == 375
-    assert selected[1].fare == 289
+    assert selected[0].fare == 188
+    assert selected[1].fare == 145
     assert selected[0].duration_text == "1 小時 49 分"
 
 

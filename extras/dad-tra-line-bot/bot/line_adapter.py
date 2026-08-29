@@ -61,6 +61,7 @@ def to_line_messages(payloads: list[dict[str, Any]]) -> list[Message]:
                 FlexMessage(
                     alt_text=item.get("altText") or "班次",
                     contents=FlexContainer.from_json(json.dumps(item["contents"])),
+                    quick_reply=_quick_reply(item.get("quickReply")),
                 )
             )
         else:

@@ -14,6 +14,9 @@ from bot.config import (
     STATION_NAMES,
     STATION_TAIPEI,
     TAIPEI_TZ,
+    TDX_CABIN_STANDARD,
+    TDX_FARE_CLASS_SENIOR,
+    TDX_TICKET_TYPE_NORMAL,
 )
 
 WEEKDAYS = "一二三四五六日"
@@ -148,18 +151,23 @@ def _already_left(date: str, departure: str) -> bool:
     return minutes + 1 < now.hour * 60 + now.minute
 
 
-def _adult_standard_fares(od_payload: dict[str, Any]) -> dict[str, int]:
+def _senior_standard_fares(od_payload: dict[str, Any]) -> dict[str, int]:
     result: dict[str, int] = {}
     for item in od_payload.get("ODFares") or []:
         code = str(item.get("TrainType") or "")
-        for fare in item.get("Fares") or []:
-            if (
-                fare.get("TicketType") == 1
-                and fare.get("FareClass") == 1
-                and fare.get("CabinClass") == 1
-            ):
-                result[code] = int(fare["Price"])
-                break
+        fares = item.get("Fares") or []
+        senior = next(
+            (
+                fare
+                for fare in fares
+                if fare.get("TicketType") == TDX_TICKET_TYPE_NORMAL
+                and fare.get("FareClass") == TDX_FARE_CLASS_SENIOR
+                and fare.get("CabinClass") == TDX_CABIN_STANDARD
+            ),
+            None,
+        )
+        if senior is not None:
+            result[code] = int(senior["Price"])
     return result
 
 
@@ -239,4 +247,4 @@ def paginate(trains: list[Train], offset: int, page_size: int = PAGE_SIZE) -> tu
 
 
 def fare_map_from_payload(payload: dict[str, Any]) -> dict[str, int]:
-    return _adult_standard_fares(payload)
+    return _senior_standard_fares(payload)

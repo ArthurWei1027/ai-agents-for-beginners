@@ -22,7 +22,15 @@ HIDDEN_TYPE_CODES = ("1", "2")  # 太魯閣、普悠瑪（豐原通常不適用�
 TRA_BOOKING_PAGE = "https://www.railway.gov.tw/tra-tip-web/tip/tip001/tip123/query"
 TRA_APP_HINT = "台鐵e訂通"
 PAGE_SIZE = 5
+# 台鐵對號車網路訂票約可訂未來 28 天；日曆預設停在最遠那天
 BOOKING_WINDOW_DAYS = 28
+TICKET_COUNT = 2
+TICKET_LABEL = "敬老票"
+PASSENGER_HINT = "您跟媽媽"
+# TDX：1 一般票 / 1 成人 / 5 敬老；艙等 1 標準座
+TDX_TICKET_TYPE_NORMAL = 1
+TDX_FARE_CLASS_SENIOR = 5
+TDX_CABIN_STANDARD = 1
 
 TDX_TOKEN_URL = (
     "https://tdx.transportdata.tw/auth/realms/TDXConnect/protocol/openid-connect/token"

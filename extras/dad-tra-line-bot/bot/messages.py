@@ -3,7 +3,14 @@ from __future__ import annotations
 from typing import Any
 from urllib.parse import urlencode
 
-from bot.config import TRA_APP_HINT, TRA_BOOKING_PAGE, get_settings
+from bot.config import (
+    PASSENGER_HINT,
+    TICKET_COUNT,
+    TICKET_LABEL,
+    TRA_APP_HINT,
+    TRA_BOOKING_PAGE,
+    get_settings,
+)
 from bot.trains import Train, format_date_zh, max_booking_iso, today_iso
 
 WELCOME_TEXT = (
@@ -11,12 +18,13 @@ WELCOME_TEXT = (
     "只服務兩條線：\n"
     "① 豐原 → 臺北\n"
     "② 臺北 → 豐原\n\n"
-    "請點下面大按鈕。\n"
+    f"固定幫您訂 {TICKET_LABEL} {TICKET_COUNT} 張（{PASSENGER_HINT}）。\n"
+    "請點下面大按鈕，接著選出發日期。\n"
     "選班次後會打開台鐵官方畫面，再完成付款。"
 )
 
 HELP_DAD_TEXT = (
-    "已通知家人。您也可以直接傳：日期、北上或南下、大概幾點。"
+    "已通知家人。您也可以直接傳：北上或南下。"
 )
 
 HELP_DAD_UNCONFIGURED = (
@@ -31,6 +39,7 @@ BOOKING_HINT = (
     "即將打開台鐵官方訂票。\n"
     "請在官方畫面完成付款。\n"
     f"付完後，車票在「{TRA_APP_HINT}」。\n"
+    f"請選「{TICKET_LABEL}」、張數選 {TICKET_COUNT} 張。\n"
     "是否有位子，以台鐵畫面為準。"
 )
 
@@ -53,26 +62,20 @@ def _postback(data: str, label: str) -> dict[str, str]:
     return {"type": "postback", "label": label, "data": data, "displayText": label}
 
 
-def date_quick_reply() -> dict[str, Any]:
+def date_picker_action() -> dict[str, Any]:
     return {
-        "items": [
-            {"type": "action", "action": _postback("date=today", "今天")},
-            {"type": "action", "action": _postback("date=tomorrow", "明天")},
-            {"type": "action", "action": _postback("date=day2", "後天")},
-            {
-                "type": "action",
-                "action": {
-                    "type": "datetimepicker",
-                    "label": "自己選日期",
-                    "data": "date=pick",
-                    "mode": "date",
-                    "initial": today_iso(),
-                    "min": today_iso(),
-                    "max": max_booking_iso(),
-                },
-            },
-        ]
+        "type": "datetimepicker",
+        "label": "選出發日期",
+        "data": "date=pick",
+        "mode": "date",
+        "initial": max_booking_iso(),
+        "min": today_iso(),
+        "max": max_booking_iso(),
     }
+
+
+def date_quick_reply() -> dict[str, Any]:
+    return {"items": [{"type": "action", "action": date_picker_action()}]}
 
 
 def slot_quick_reply() -> dict[str, Any]:
@@ -112,10 +115,59 @@ def text_message(text: str, quick_reply: dict[str, Any] | None = None) -> dict[s
 
 
 def ask_date_message(direction_text: str) -> dict[str, Any]:
-    return text_message(
-        f"好，{direction_text}\n請問哪一天出發？",
-        date_quick_reply(),
-    )
+    picker = date_picker_action()
+    return {
+        "type": "flex",
+        "altText": f"{direction_text}，請選出發日期",
+        "contents": {
+            "type": "bubble",
+            "size": "mega",
+            "body": {
+                "type": "box",
+                "layout": "vertical",
+                "spacing": "md",
+                "contents": [
+                    {
+                        "type": "text",
+                        "text": f"好，{direction_text}",
+                        "weight": "bold",
+                        "size": "xl",
+                        "wrap": True,
+                    },
+                    {
+                        "type": "text",
+                        "text": (
+                            "請直接點下面按鈕選出發日期。\n"
+                            "台鐵大約可訂未來一個月內的車；"
+                            "日曆會先停在最遠那天，再改成您要的日子。"
+                        ),
+                        "size": "lg",
+                        "wrap": True,
+                    },
+                    {
+                        "type": "text",
+                        "text": f"固定：{TICKET_LABEL} {TICKET_COUNT} 張（{PASSENGER_HINT}）",
+                        "size": "md",
+                        "color": "#666666",
+                        "wrap": True,
+                    },
+                ],
+            },
+            "footer": {
+                "type": "box",
+                "layout": "vertical",
+                "contents": [
+                    {
+                        "type": "button",
+                        "style": "primary",
+                        "height": "md",
+                        "action": picker,
+                    }
+                ],
+            },
+        },
+        "quickReply": date_quick_reply(),
+    }
 
 
 def ask_slot_message(direction_text: str, iso_date: str) -> dict[str, Any]:
@@ -131,8 +183,9 @@ def ask_direction_today_message() -> dict[str, Any]:
 
 def _fare_text(train: Train) -> str:
     if train.fare is None:
-        return "票價以台鐵畫面為準"
-    return f"全票約 ${train.fare}"
+        return f"{TICKET_LABEL} {TICKET_COUNT} 張，票價以台鐵畫面為準"
+    total = train.fare * TICKET_COUNT
+    return f"{TICKET_LABEL} {TICKET_COUNT} 張約 ${total}（單張 ${train.fare}）"
 
 
 def _train_bubble(train: Train) -> dict[str, Any]:
@@ -290,7 +343,8 @@ def booking_messages(train: Train, booking_url: str) -> list[dict[str, Any]]:
         f"抵達：{train.dest_name}\n"
         f"日期：{format_date_zh(train.date)}\n"
         f"車次：{train.train_no}\n"
-        f"張數：1"
+        f"票種：{TICKET_LABEL}\n"
+        f"張數：{TICKET_COUNT}（爸、媽）"
     )
     return [
         text_message(details),
@@ -350,6 +404,7 @@ def session_summary(direction_text: str | None, iso_date: str | None, slot: str 
         f"方向：{direction_text or '尚未選'}",
         f"日期：{format_date_zh(iso_date) if iso_date else '尚未選'}",
         f"時段：{SLOT_LABELS.get(slot or '', '尚未選') if slot else '尚未選'}",
+        f"票種：{TICKET_LABEL} {TICKET_COUNT} 張",
     ]
     return "\n".join(lines)
 

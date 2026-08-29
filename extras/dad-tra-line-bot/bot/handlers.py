@@ -5,7 +5,7 @@ from typing import Any
 from urllib.parse import parse_qs
 
 from bot import messages
-from bot.config import TRA_BOOKING_PAGE, get_settings
+from bot.config import TICKET_COUNT, TRA_BOOKING_PAGE, get_settings
 from bot.session import UserSession, store
 from bot.tdx import TdxClient, TdxError, tdx_client
 from bot.trains import (
@@ -26,9 +26,6 @@ TEXT_ALIASES = {
     "南下": "dir=S",
     "回家": "dir=S",
     "回豐原": "dir=S",
-    "今天": "date=today",
-    "明天": "date=tomorrow",
-    "後天": "date=day2",
     "早上": "slot=AM",
     "下午": "slot=PM",
     "晚上": "slot=NT",
@@ -287,6 +284,8 @@ def _booking_url(train: Train, client: TdxClient) -> str:
                 "trainDate": train.date,
                 "trainNo": train.train_no,
                 "ticket_type": "S",
+                "quantity": str(TICKET_COUNT),
+                "fareClass": "5",
             }
         )
         if deeplink:

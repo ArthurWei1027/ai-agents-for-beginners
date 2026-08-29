@@ -25,7 +25,7 @@ def test_flex_converts_for_line_sdk():
 
 def test_date_picker_converts_for_line_sdk():
     messages = to_line_messages([ask_date_message("豐原 → 臺北")])
-    assert messages[0].type == "text"
-    labels = [item.action.label for item in messages[0].quick_reply.items]
-    assert labels[:3] == ["今天", "明天", "後天"]
-    assert messages[0].quick_reply.items[3].action.type == "datetimepicker"
+    assert messages[0].type == "flex"
+    assert messages[0].quick_reply is not None
+    assert messages[0].quick_reply.items[0].action.type == "datetimepicker"
+    assert messages[0].quick_reply.items[0].action.label == "選出發日期"
