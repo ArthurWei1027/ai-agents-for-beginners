@@ -100,7 +100,12 @@ def create_rich_menu(image_path: Path) -> str:
         api = MessagingApi(api_client)
         blob = MessagingApiBlob(api_client)
         rich_menu_id = api.create_rich_menu(request).rich_menu_id
-        blob.set_rich_menu_image(rich_menu_id, image_path.read_bytes())
+        # line-bot-sdk v3 若沒設 Content-Type，會把圖片 bytes 當 JSON 送出而崩潰
+        blob.set_rich_menu_image(
+            rich_menu_id,
+            body=image_path.read_bytes(),
+            _headers={"Content-Type": "image/jpeg"},
+        )
         api.set_default_rich_menu(rich_menu_id)
     return rich_menu_id
 
