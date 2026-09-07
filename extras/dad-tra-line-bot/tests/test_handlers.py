@@ -47,15 +47,26 @@ def test_welcome_and_northbound_date_prompt():
     assert action["initial"] == action["max"]
 
 
-def test_full_search_afternoon():
+def _titles(flex: dict) -> list[str]:
+    contents = flex["contents"]
+    bubbles = contents["contents"] if contents.get("type") == "carousel" else [contents]
+    return [
+        bubble["header"]["contents"][0]["text"]
+        for bubble in bubbles
+        if "header" in bubble
+    ]
+
+
+def test_date_defaults_to_morning_then_afternoon():
     client = FakeTdx()
     handle_postback("dad", "dir=N", client=client)
-    handle_postback("dad", "date=2099-01-15", client=client)
-    result = handle_postback("dad", "slot=PM", client=client)
-    flex = result.messages[0]
-    assert flex["type"] == "flex"
-    bubbles = flex["contents"]["contents"]
-    titles = [bubble["header"]["contents"][0]["text"] for bubble in bubbles]
+    morning = handle_postback("dad", "date=2099-01-15", client=client)
+    assert morning.messages[0]["type"] == "flex"
+    morning_titles = _titles(morning.messages[0])
+    assert morning_titles[0].startswith("自強 101")
+    assert "看下午 12:00–18:00" in str(morning.messages[0])
+    afternoon = handle_postback("dad", "slot=PM", client=client)
+    titles = _titles(afternoon.messages[0])
     assert titles[0].startswith("自強 142")
     assert any(title.startswith("莒光 220") for title in titles)
     assert all("太魯閣" not in title for title in titles)

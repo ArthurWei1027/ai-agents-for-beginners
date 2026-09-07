@@ -17,6 +17,9 @@ from bot.config import (
     TDX_CABIN_STANDARD,
     TDX_FARE_CLASS_SENIOR,
     TDX_TICKET_TYPE_NORMAL,
+    SLOT_AM_END_MINUTES,
+    SLOT_AM_START_MINUTES,
+    SLOT_PM_END_MINUTES,
 )
 
 WEEKDAYS = "一二三四五六日"
@@ -133,11 +136,11 @@ def _in_slot(departure: str, slot: str) -> bool:
     if minutes is None:
         return False
     if slot == "AM":
-        return minutes < 12 * 60
+        return SLOT_AM_START_MINUTES <= minutes < SLOT_AM_END_MINUTES
     if slot == "PM":
-        return 12 * 60 <= minutes < 18 * 60
+        return SLOT_AM_END_MINUTES <= minutes < SLOT_PM_END_MINUTES
     if slot == "NT":
-        return minutes >= 18 * 60
+        return minutes >= SLOT_PM_END_MINUTES
     return True
 
 

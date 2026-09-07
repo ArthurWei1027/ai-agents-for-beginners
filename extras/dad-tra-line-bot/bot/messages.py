@@ -16,10 +16,11 @@ from bot.trains import Train, format_date_zh, max_booking_iso, today_iso
 WELCOME_TEXT = (
     "爸，這是專給您用的訂票助手。\n"
     "只服務兩條線：\n"
-    "① 豐原 → 臺北\n"
-    "② 臺北 → 豐原\n\n"
+    "① 豐原 → 臺北（北上）\n"
+    "② 臺北 → 豐原（南下）\n\n"
     f"固定幫您訂 {TICKET_LABEL} {TICKET_COUNT} 張（{PASSENGER_HINT}）。\n"
-    "請點下面大按鈕，接著選出發日期。\n"
+    "選完日期後，會先列出上午 8:00–12:00 的車；\n"
+    "沒有合適的再看下午 12:00–18:00。\n"
     "選班次後會打開台鐵官方畫面，再完成付款。"
 )
 
@@ -33,7 +34,7 @@ HELP_DAD_UNCONFIGURED = (
 
 RESET_TEXT = "好，從頭開始。請點「北上」或「南下」。"
 
-NO_TRAINS_TEXT = "這個時段目前沒有合適班次。\n要不要改時段，或改請家人幫忙？"
+NO_TRAINS_TEXT = "這個時段目前沒有合適班次。"
 
 BOOKING_HINT = (
     "即將打開台鐵官方訂票。\n"
@@ -44,8 +45,8 @@ BOOKING_HINT = (
 )
 
 SLOT_LABELS = {
-    "AM": "早上",
-    "PM": "下午",
+    "AM": "上午 8:00–12:00",
+    "PM": "下午 12:00–18:00",
     "NT": "晚上",
     "ALL": "全部",
 }
@@ -81,10 +82,8 @@ def date_quick_reply() -> dict[str, Any]:
 def slot_quick_reply() -> dict[str, Any]:
     return {
         "items": [
-            {"type": "action", "action": _postback("slot=AM", "早上")},
-            {"type": "action", "action": _postback("slot=PM", "下午")},
-            {"type": "action", "action": _postback("slot=NT", "晚上")},
-            {"type": "action", "action": _postback("slot=ALL", "全部")},
+            {"type": "action", "action": _postback("slot=AM", "上午 8–12點")},
+            {"type": "action", "action": _postback("slot=PM", "下午 12–18點")},
         ]
     }
 
@@ -98,10 +97,21 @@ def direction_quick_reply() -> dict[str, Any]:
     }
 
 
-def empty_slot_quick_reply() -> dict[str, Any]:
+def other_slot(slot: str) -> str:
+    return "PM" if slot != "PM" else "AM"
+
+
+def other_slot_label(slot: str) -> str:
+    return SLOT_LABELS[other_slot(slot)]
+
+
+def empty_slot_quick_reply(slot: str = "AM") -> dict[str, Any]:
     return {
         "items": [
-            {"type": "action", "action": _postback("reset=slot", "換時段")},
+            {
+                "type": "action",
+                "action": _postback(f"slot={other_slot(slot)}", f"看{other_slot_label(slot)}"),
+            },
             {"type": "action", "action": _postback("help=SON", "找人幫忙")},
         ]
     }
@@ -139,7 +149,8 @@ def ask_date_message(direction_text: str) -> dict[str, Any]:
                         "text": (
                             "請直接點下面按鈕選出發日期。\n"
                             "台鐵大約可訂未來一個月內的車；"
-                            "日曆會先停在最遠那天，再改成您要的日子。"
+                            "日曆會先停在最遠那天，再改成您要的日子。\n"
+                            "選完後會先列出上午 8:00–12:00 的車。"
                         ),
                         "size": "lg",
                         "wrap": True,
@@ -188,7 +199,7 @@ def _fare_text(train: Train) -> str:
     return f"{TICKET_LABEL} {TICKET_COUNT} 張約 ${total}（單張 ${train.fare}）"
 
 
-def _train_bubble(train: Train) -> dict[str, Any]:
+def _train_bubble(train: Train, slot: str) -> dict[str, Any]:
     color = TYPE_COLORS.get(train.train_type_code, "#2F4F4F")
     book_data = urlencode(
         {
@@ -274,7 +285,10 @@ def _train_bubble(train: Train) -> dict[str, Any]:
                 {
                     "type": "button",
                     "style": "link",
-                    "action": _postback("reset=slot", "換時段"),
+                    "action": _postback(
+                        f"slot={other_slot(slot)}",
+                        f"看{other_slot_label(slot)}",
+                    ),
                 },
             ],
         },
@@ -290,7 +304,7 @@ def train_flex_message(
     next_offset: int,
 ) -> dict[str, Any]:
     slot_name = SLOT_LABELS.get(slot, "全部")
-    bubbles = [_train_bubble(train) for train in trains]
+    bubbles = [_train_bubble(train, slot) for train in trains]
     if has_more:
         bubbles.append(
             {

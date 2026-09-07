@@ -5,7 +5,7 @@ from typing import Any
 from urllib.parse import parse_qs
 
 from bot import messages
-from bot.config import TICKET_COUNT, TRA_BOOKING_PAGE, get_settings
+from bot.config import DEFAULT_SLOT, TICKET_COUNT, TRA_BOOKING_PAGE, get_settings
 from bot.session import UserSession, store
 from bot.tdx import TdxClient, TdxError, tdx_client
 from bot.trains import (
@@ -27,9 +27,8 @@ TEXT_ALIASES = {
     "回家": "dir=S",
     "回豐原": "dir=S",
     "早上": "slot=AM",
+    "上午": "slot=AM",
     "下午": "slot=PM",
-    "晚上": "slot=NT",
-    "全部": "slot=ALL",
     "重來": "reset=all",
     "取消": "reset=all",
     "從頭": "reset=all",
@@ -50,9 +49,12 @@ def parse_postback(data: str) -> dict[str, str]:
     return {key: values[0] for key, values in parsed.items() if values}
 
 
-def _error_result(text: str = "查詢暫時失敗，請稍後再試，或點「找人幫忙」。") -> HandlerResult:
+def _error_result(
+    text: str = "查詢暫時失敗，請稍後再試，或點「找人幫忙」。",
+    slot: str = DEFAULT_SLOT,
+) -> HandlerResult:
     return HandlerResult(
-        messages=[messages.text_message(text, messages.empty_slot_quick_reply())]
+        messages=[messages.text_message(text, messages.empty_slot_quick_reply(slot))]
     )
 
 
@@ -98,16 +100,10 @@ def handle_postback(
         store.reset(user_id)
         return HandlerResult(messages=[messages.text_message(messages.RESET_TEXT)])
     if payload.get("reset") == "slot":
-        session.slot = None
+        session.slot = messages.other_slot(session.slot or DEFAULT_SLOT)
         session.offset = 0
         if session.direction and session.date:
-            return HandlerResult(
-                messages=[
-                    messages.ask_slot_message(
-                        direction_label(session.direction), session.date
-                    )
-                ]
-            )
+            return _search(session, tdx)
         return handle_postback(user_id, "reset=all", client=tdx)
     if "book" in payload:
         return _book(payload, session, tdx)
@@ -120,7 +116,7 @@ def handle_postback(
     if payload.get("dir") == "ASK_TODAY":
         session.date = resolve_date_token("today")
         session.pending_today = True
-        session.slot = None
+        session.slot = DEFAULT_SLOT
         session.offset = 0
         return HandlerResult(messages=[messages.ask_direction_today_message()])
     if "dir" in payload:
@@ -128,21 +124,14 @@ def handle_postback(
         session.offset = 0
         if session.pending_today:
             session.pending_today = False
-            session.slot = "ALL"
+            session.slot = DEFAULT_SLOT
             if session.date:
                 return _search(session, tdx)
         if not session.date:
             return HandlerResult(
                 messages=[messages.ask_date_message(direction_label(session.direction))]
             )
-        if not session.slot:
-            return HandlerResult(
-                messages=[
-                    messages.ask_slot_message(
-                        direction_label(session.direction), session.date
-                    )
-                ]
-            )
+        session.slot = session.slot or DEFAULT_SLOT
         return _search(session, tdx)
     if "date" in payload:
         iso = resolve_date_token(payload["date"], params.get("date"))
@@ -150,13 +139,10 @@ def handle_postback(
             return HandlerResult(messages=[messages.text_message("日期看不懂，請再選一次。")])
         session.date = iso
         session.offset = 0
+        session.slot = DEFAULT_SLOT
         if not session.direction:
             return HandlerResult(messages=[messages.ask_direction_today_message()])
-        return HandlerResult(
-            messages=[
-                messages.ask_slot_message(direction_label(session.direction), session.date)
-            ]
-        )
+        return _search(session, tdx)
     if "slot" in payload:
         session.slot = payload["slot"]
         session.offset = 0
@@ -203,14 +189,19 @@ def _search(session: UserSession, client: TdxClient) -> HandlerResult:
         return _error_result()
     trains = select_trains(
         parse_trains(timetable, origin, dest, session.date, fares),
-        session.slot or "ALL",
+        session.slot or DEFAULT_SLOT,
         session.date,
     )
     page, next_offset, has_more = paginate(trains, session.offset)
+    slot = session.slot or DEFAULT_SLOT
     if not page:
+        hint = (
+            f"{messages.NO_TRAINS_TEXT}\n"
+            f"目前是{messages.SLOT_LABELS.get(slot, slot)}。"
+        )
         return HandlerResult(
             messages=[
-                messages.text_message(messages.NO_TRAINS_TEXT, messages.empty_slot_quick_reply())
+                messages.text_message(hint, messages.empty_slot_quick_reply(slot))
             ]
         )
     return HandlerResult(
@@ -219,7 +210,7 @@ def _search(session: UserSession, client: TdxClient) -> HandlerResult:
                 page,
                 direction_label(session.direction),
                 session.date,
-                session.slot or "ALL",
+                slot,
                 has_more,
                 next_offset,
             )

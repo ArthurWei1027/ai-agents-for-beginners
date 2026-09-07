@@ -11,15 +11,15 @@
         {
           "StationID": "3230",
           "StationName": { "Zh_tw": "豐原" },
-          "ArrivalTime": "07:10",
-          "DepartureTime": "07:12",
+          "ArrivalTime": "08:10",
+          "DepartureTime": "08:12",
           "SuspendedFlag": 0
         },
         {
           "StationID": "1000",
           "StationName": { "Zh_tw": "臺北" },
-          "ArrivalTime": "09:05",
-          "DepartureTime": "09:05",
+          "ArrivalTime": "10:05",
+          "DepartureTime": "10:05",
           "SuspendedFlag": 0
         }
       ]
