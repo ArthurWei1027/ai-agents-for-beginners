@@ -124,6 +124,35 @@ def text_message(text: str, quick_reply: dict[str, Any] | None = None) -> dict[s
     return payload
 
 
+def large_text_message(text: str, quick_reply: dict[str, Any] | None = None) -> dict[str, Any]:
+    """給長輩看的大字卡片。LINE Flex 最大字級是 5xl。"""
+    payload: dict[str, Any] = {
+        "type": "flex",
+        "altText": " ".join(text.split())[:400],
+        "contents": {
+            "type": "bubble",
+            "size": "mega",
+            "body": {
+                "type": "box",
+                "layout": "vertical",
+                "paddingAll": "20px",
+                "contents": [
+                    {
+                        "type": "text",
+                        "text": text,
+                        "size": "5xl",
+                        "weight": "bold",
+                        "wrap": True,
+                    }
+                ],
+            },
+        },
+    }
+    if quick_reply:
+        payload["quickReply"] = quick_reply
+    return payload
+
+
 def ask_date_message(direction_text: str) -> dict[str, Any]:
     picker = date_picker_action()
     return {
@@ -141,7 +170,7 @@ def ask_date_message(direction_text: str) -> dict[str, Any]:
                         "type": "text",
                         "text": f"好，{direction_text}",
                         "weight": "bold",
-                        "size": "xl",
+                        "size": "5xl",
                         "wrap": True,
                     },
                     {
@@ -152,14 +181,15 @@ def ask_date_message(direction_text: str) -> dict[str, Any]:
                             "日曆會先停在最遠那天，再改成您要的日子。\n"
                             "選完後會先列出上午 8:00–12:00 的車。"
                         ),
-                        "size": "lg",
+                        "size": "4xl",
+                        "weight": "bold",
                         "wrap": True,
                     },
                     {
                         "type": "text",
                         "text": f"固定：{TICKET_LABEL} {TICKET_COUNT} 張（{PASSENGER_HINT}）",
-                        "size": "md",
-                        "color": "#666666",
+                        "size": "3xl",
+                        "weight": "bold",
                         "wrap": True,
                     },
                 ],
@@ -182,14 +212,14 @@ def ask_date_message(direction_text: str) -> dict[str, Any]:
 
 
 def ask_slot_message(direction_text: str, iso_date: str) -> dict[str, Any]:
-    return text_message(
+    return large_text_message(
         f"{format_date_zh(iso_date)}　{direction_text}\n想搭哪個時段？",
         slot_quick_reply(),
     )
 
 
 def ask_direction_today_message() -> dict[str, Any]:
-    return text_message("今天要北上還是南下？", direction_quick_reply())
+    return large_text_message("今天要北上還是南下？", direction_quick_reply())
 
 
 def _fare_text(train: Train) -> str:
@@ -215,22 +245,24 @@ def _train_bubble(train: Train, slot: str) -> dict[str, Any]:
             "type": "box",
             "layout": "vertical",
             "backgroundColor": color,
-            "paddingAll": "16px",
+            "paddingAll": "20px",
             "contents": [
                 {
                     "type": "text",
                     "text": f"{train.train_type_name} {train.train_no}",
                     "color": "#FFFFFF",
                     "weight": "bold",
-                    "size": "xl",
+                    "size": "5xl",
+                    "wrap": True,
                 },
                 {
                     "type": "text",
                     "text": f"{train.departure} → {train.arrival}",
                     "color": "#FFFFFF",
-                    "size": "xxl",
+                    "size": "5xl",
                     "weight": "bold",
                     "margin": "md",
+                    "wrap": True,
                 },
             ],
         },
@@ -242,26 +274,30 @@ def _train_bubble(train: Train, slot: str) -> dict[str, Any]:
                 {
                     "type": "text",
                     "text": f"發車 {train.departure}  {train.origin_name}",
-                    "size": "lg",
+                    "size": "5xl",
+                    "weight": "bold",
                     "wrap": True,
                 },
                 {
                     "type": "text",
                     "text": f"抵達 {train.arrival}  {train.dest_name}",
-                    "size": "lg",
+                    "size": "5xl",
+                    "weight": "bold",
                     "wrap": True,
                 },
                 {
                     "type": "text",
                     "text": f"約 {train.duration_text}" if train.duration_text else " ",
-                    "size": "md",
-                    "color": "#666666",
+                    "size": "4xl",
+                    "weight": "bold",
+                    "wrap": True,
                 },
                 {
                     "type": "text",
                     "text": _fare_text(train),
-                    "size": "md",
-                    "color": "#666666",
+                    "size": "4xl",
+                    "weight": "bold",
+                    "wrap": True,
                 },
             ],
         },
@@ -317,7 +353,7 @@ def train_flex_message(
                         {
                             "type": "text",
                             "text": "還有更晚的車",
-                            "size": "xl",
+                            "size": "5xl",
                             "weight": "bold",
                             "wrap": True,
                         }
@@ -361,12 +397,13 @@ def booking_messages(train: Train, booking_url: str) -> list[dict[str, Any]]:
         f"張數：{TICKET_COUNT}（爸、媽）"
     )
     return [
-        text_message(details),
+        large_text_message(details),
         {
             "type": "flex",
             "altText": f"打開台鐵訂票 車次 {train.train_no}",
             "contents": {
                 "type": "bubble",
+                "size": "mega",
                 "body": {
                     "type": "box",
                     "layout": "vertical",
@@ -375,16 +412,16 @@ def booking_messages(train: Train, booking_url: str) -> list[dict[str, Any]]:
                             "type": "text",
                             "text": "打開台鐵官方訂票",
                             "weight": "bold",
-                            "size": "xl",
+                            "size": "5xl",
                             "wrap": True,
                         },
                         {
                             "type": "text",
                             "text": "不會在這個聊天室刷卡，請在台鐵畫面完成。",
-                            "size": "md",
+                            "size": "4xl",
+                            "weight": "bold",
                             "wrap": True,
                             "margin": "md",
-                            "color": "#666666",
                         },
                     ],
                 },

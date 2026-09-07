@@ -54,12 +54,12 @@ def _error_result(
     slot: str = DEFAULT_SLOT,
 ) -> HandlerResult:
     return HandlerResult(
-        messages=[messages.text_message(text, messages.empty_slot_quick_reply(slot))]
+        messages=[messages.large_text_message(text, messages.empty_slot_quick_reply(slot))]
     )
 
 
 def handle_follow() -> HandlerResult:
-    return HandlerResult(messages=[messages.text_message(messages.WELCOME_TEXT)])
+    return HandlerResult(messages=[messages.large_text_message(messages.WELCOME_TEXT)])
 
 
 def handle_text(user_id: str, text: str, client: TdxClient | None = None) -> HandlerResult:
@@ -75,7 +75,7 @@ def handle_text(user_id: str, text: str, client: TdxClient | None = None) -> Han
         return handle_postback(user_id, alias, client=client)
     return HandlerResult(
         messages=[
-            messages.text_message(
+            messages.large_text_message(
                 "請點下面大按鈕，或傳「北上」「南下」。",
                 messages.direction_quick_reply(),
             )
@@ -98,7 +98,7 @@ def handle_postback(
         return _help_son(user_id, session)
     if payload.get("reset") == "all":
         store.reset(user_id)
-        return HandlerResult(messages=[messages.text_message(messages.RESET_TEXT)])
+        return HandlerResult(messages=[messages.large_text_message(messages.RESET_TEXT)])
     if payload.get("reset") == "slot":
         session.slot = messages.other_slot(session.slot or DEFAULT_SLOT)
         session.offset = 0
@@ -136,7 +136,7 @@ def handle_postback(
     if "date" in payload:
         iso = resolve_date_token(payload["date"], params.get("date"))
         if not iso:
-            return HandlerResult(messages=[messages.text_message("日期看不懂，請再選一次。")])
+            return HandlerResult(messages=[messages.large_text_message("日期看不懂，請再選一次。")])
         session.date = iso
         session.offset = 0
         session.slot = DEFAULT_SLOT
@@ -149,7 +149,7 @@ def handle_postback(
         if not session.direction:
             return HandlerResult(
                 messages=[
-                    messages.text_message("請先選北上或南下。", messages.direction_quick_reply())
+                    messages.large_text_message("請先選北上或南下。", messages.direction_quick_reply())
                 ]
             )
         if not session.date:
@@ -159,7 +159,7 @@ def handle_postback(
         return _search(session, tdx)
     return HandlerResult(
         messages=[
-            messages.text_message("請點下面大按鈕開始。", messages.direction_quick_reply())
+            messages.large_text_message("請點下面大按鈕開始。", messages.direction_quick_reply())
         ]
     )
 
@@ -169,7 +169,7 @@ def _help_son(user_id: str, session: UserSession) -> HandlerResult:
     summary = messages.session_summary(direction_text, session.date, session.slot)
     son_id = messages.configured_son_id()
     dad_text = messages.HELP_DAD_TEXT if son_id else messages.HELP_DAD_UNCONFIGURED
-    result = HandlerResult(messages=[messages.text_message(dad_text)])
+    result = HandlerResult(messages=[messages.large_text_message(dad_text)])
     if son_id:
         result.push_to_son = messages.help_son_text(user_id, summary)
     return result
@@ -177,7 +177,7 @@ def _help_son(user_id: str, session: UserSession) -> HandlerResult:
 
 def _search(session: UserSession, client: TdxClient) -> HandlerResult:
     if not session.direction or not session.date:
-        return HandlerResult(messages=[messages.text_message("請先選方向和日期。")])
+        return HandlerResult(messages=[messages.large_text_message("請先選方向和日期。")])
     origin, dest = direction_stations(session.direction)
     try:
         timetable = client.daily_timetable(origin, dest, session.date)
@@ -201,7 +201,7 @@ def _search(session: UserSession, client: TdxClient) -> HandlerResult:
         )
         return HandlerResult(
             messages=[
-                messages.text_message(hint, messages.empty_slot_quick_reply(slot))
+                messages.large_text_message(hint, messages.empty_slot_quick_reply(slot))
             ]
         )
     return HandlerResult(
@@ -223,7 +223,7 @@ def _book(payload: dict[str, str], session: UserSession, client: TdxClient) -> H
     direction = payload.get("dir") or session.direction
     date = payload.get("d") or session.date
     if not train_no or not direction or not date:
-        return HandlerResult(messages=[messages.text_message("班次資料不足，請重新查一次。")])
+        return HandlerResult(messages=[messages.large_text_message("班次資料不足，請重新查一次。")])
     origin, dest = direction_stations(direction)
     try:
         timetable = client.daily_timetable(origin, dest, date)

@@ -34,8 +34,8 @@ def setup_function() -> None:
 
 def test_welcome_and_northbound_date_prompt():
     welcome = handle_follow()
-    assert "豐原 → 臺北" in welcome.messages[0]["text"]
-    assert "敬老票 2 張" in welcome.messages[0]["text"]
+    assert "豐原 → 臺北" in str(welcome.messages[0])
+    assert "敬老票 2 張" in str(welcome.messages[0])
     result = handle_postback("dad", "dir=N", client=FakeTdx())
     msg = result.messages[0]
     assert msg["type"] == "flex"
@@ -75,10 +75,9 @@ def test_date_defaults_to_morning_then_afternoon():
 def test_book_opens_official_site():
     client = FakeTdx()
     result = handle_postback("dad", "book=142&dir=N&d=2099-01-15", client=client)
-    texts = [msg.get("text", "") for msg in result.messages]
-    assert any("車次：142" in text for text in texts)
-    assert any("張數：2" in text for text in texts)
-    assert any("敬老票" in text for text in texts)
+    assert any("車次：142" in str(msg) for msg in result.messages)
+    assert any("張數：2" in str(msg) for msg in result.messages)
+    assert any("敬老票" in str(msg) for msg in result.messages)
     assert any("打開台鐵官方訂票" in str(msg) for msg in result.messages)
     uri = result.messages[1]["contents"]["footer"]["contents"][0]["action"]["uri"]
     assert "railway.gov.tw" in uri
@@ -88,7 +87,7 @@ def test_help_without_son_id(monkeypatch):
     monkeypatch.setattr("bot.messages.get_settings", lambda: type("S", (), {"line_son_user_id": ""})())
     result = handle_postback("dad", "help=SON", client=FakeTdx())
     assert result.push_to_son is None
-    assert "家人通知" in result.messages[0]["text"]
+    assert "家人通知" in str(result.messages[0])
 
 
 def test_help_with_son_id(monkeypatch):
@@ -100,7 +99,7 @@ def test_help_with_son_id(monkeypatch):
     result = handle_postback("dad", "help=SON", client=FakeTdx())
     assert result.push_to_son is not None
     assert "南下" in result.push_to_son or "臺北 → 豐原" in result.push_to_son
-    assert "已通知家人" in result.messages[0]["text"]
+    assert "已通知家人" in str(result.messages[0])
 
 
 def test_text_alias_and_user_id():
@@ -114,7 +113,7 @@ def test_text_alias_and_user_id():
 def test_today_trains_asks_direction_then_lists():
     client = FakeTdx()
     first = handle_postback("dad", "dir=ASK_TODAY", client=client)
-    assert "北上還是南下" in first.messages[0]["text"]
+    assert "北上還是南下" in str(first.messages[0])
     # 用未來日期避免「已發車」過濾影響假資料
     store.get("dad").date = "2099-01-15"
     result = handle_postback("dad", "dir=N", client=client)

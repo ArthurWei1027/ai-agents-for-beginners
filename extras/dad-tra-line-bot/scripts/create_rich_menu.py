@@ -27,11 +27,13 @@ sys.path.insert(0, str(ROOT))
 load_dotenv(ROOT / ".env")
 
 FONT_CANDIDATES = [
+    "C:/Windows/Fonts/msjhbd.ttc",
+    "C:/Windows/Fonts/msyhbd.ttc",
+    "C:/Windows/Fonts/msjh.ttc",
     "/usr/share/fonts/truetype/wqy/wqy-microhei.ttc",
     "/usr/share/fonts/truetype/droid/DroidSansFallbackFull.ttf",
     "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
     "/System/Library/Fonts/STHeiti Medium.ttc",
-    "C:/Windows/Fonts/msjh.ttc",
 ]
 
 
@@ -42,26 +44,70 @@ def _font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
     return ImageFont.load_default()
 
 
+def _fit_font(
+    draw: ImageDraw.ImageDraw, lines: list[str], max_w: int, max_h: int
+) -> tuple[ImageFont.ImageFont, int, int]:
+    """選能塞進格子的最大字級；回傳 font, stroke, line_gap。"""
+    best = 80
+    low, high = 80, 720
+    while low <= high:
+        mid = (low + high) // 2
+        font = _font(mid)
+        stroke = max(int(mid * 0.03), 3)
+        gap = int(mid * 0.05)
+        widths: list[int] = []
+        heights: list[int] = []
+        for line in lines:
+            bbox = draw.textbbox((0, 0), line, font=font, stroke_width=stroke)
+            widths.append(bbox[2] - bbox[0])
+            heights.append(bbox[3] - bbox[1])
+        total_h = sum(heights) + gap * (len(lines) - 1)
+        if widths and max(widths) <= max_w and total_h <= max_h:
+            best = mid
+            low = mid + 2
+        else:
+            high = mid - 2
+    font = _font(best)
+    return font, max(int(best * 0.03), 3), int(best * 0.05)
+
+
 def build_image(path: Path) -> None:
     width, height = 2500, 1686
     image = Image.new("RGB", (width, height), "#1F2933")
     draw = ImageDraw.Draw(image)
+    # 長句拆兩行，字才能放到接近整格
     cells = [
-        ((0, 0, 1250, 843), "#8B1E3F", "北上", "豐原 → 臺北"),
-        ((1250, 0, 2500, 843), "#1D4E89", "南下", "臺北 → 豐原"),
-        ((0, 843, 1250, 1686), "#2F6F4E", "今天有什麼車", "先選方向再列出"),
-        ((1250, 843, 2500, 1686), "#6B4F2A", "找人幫忙", "通知家人接手"),
+        ((0, 0, 1250, 843), "#8B1E3F", ["北上"]),
+        ((1250, 0, 2500, 843), "#1D4E89", ["南下"]),
+        ((0, 843, 1250, 1686), "#2F6F4E", ["今天有", "什麼車"]),
+        ((1250, 843, 2500, 1686), "#6B4F2A", ["找人", "幫忙"]),
     ]
-    title_font = _font(96)
-    sub_font = _font(48)
-    for box, color, title, subtitle in cells:
+    pad = 20
+    for box, color, lines in cells:
         draw.rectangle(box, fill=color)
+        max_w = box[2] - box[0] - pad * 2
+        max_h = box[3] - box[1] - pad * 2
+        font, stroke, gap = _fit_font(draw, lines, max_w, max_h)
+        line_sizes = [
+            draw.textbbox((0, 0), line, font=font, stroke_width=stroke) for line in lines
+        ]
+        total_h = sum(item[3] - item[1] for item in line_sizes) + gap * (len(lines) - 1)
         cx = (box[0] + box[2]) // 2
-        cy = (box[1] + box[3]) // 2
-        draw.text((cx, cy - 50), title, font=title_font, fill="white", anchor="mm")
-        draw.text((cx, cy + 70), subtitle, font=sub_font, fill="#F5F5F5", anchor="mm")
-    draw.line((1250, 0, 1250, 1686), fill="white", width=8)
-    draw.line((0, 843, 2500, 843), fill="white", width=8)
+        y = (box[1] + box[3] - total_h) // 2
+        for line, line_box in zip(lines, line_sizes, strict=True):
+            line_h = line_box[3] - line_box[1]
+            draw.text(
+                (cx, y + line_h // 2),
+                line,
+                font=font,
+                fill="white",
+                anchor="mm",
+                stroke_width=stroke,
+                stroke_fill="#111111",
+            )
+            y += line_h + gap
+    draw.line((1250, 0, 1250, 1686), fill="white", width=16)
+    draw.line((0, 843, 2500, 843), fill="white", width=16)
     path.parent.mkdir(parents=True, exist_ok=True)
     image.save(path, format="JPEG", quality=82, optimize=True)
 
@@ -93,7 +139,7 @@ def create_rich_menu(image_path: Path) -> str:
         size=RichMenuSize(width=2500, height=1686),
         selected=True,
         name="dad-tra-main",
-        chat_bar_text="點這裡訂火車",
+        chat_bar_text="點大按鈕訂票",
         areas=areas,
     )
     with ApiClient(configuration) as api_client:

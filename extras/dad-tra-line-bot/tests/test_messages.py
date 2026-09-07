@@ -21,6 +21,9 @@ def test_flex_converts_for_line_sdk():
     messages = to_line_messages([payload])
     assert messages[0].type == "flex"
     assert "142" in messages[0].alt_text
+    header = payload["contents"]["header"]["contents"]
+    assert header[0]["size"] == "5xl"
+    assert header[1]["size"] == "5xl"
 
 
 def test_date_picker_converts_for_line_sdk():
@@ -29,3 +32,4 @@ def test_date_picker_converts_for_line_sdk():
     assert messages[0].quick_reply is not None
     assert messages[0].quick_reply.items[0].action.type == "datetimepicker"
     assert messages[0].quick_reply.items[0].action.label == "選出發日期"
+    assert ask_date_message("豐原 → 臺北")["contents"]["body"]["contents"][0]["size"] == "5xl"
