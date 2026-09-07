@@ -75,16 +75,13 @@ python scripts/create_rich_menu.py --image-only
 
 車站代碼：豐原 `3230`、臺北 `1000`。
 
-## 部署
+## 部署（電腦可關機）
 
-任何能跑 Python 3.12、提供 HTTPS 的平台都可以，例如 Render：
+本機 + ngrok 只適合你自己測試。要讓你爸隨時用，請把程式放到雲端：
 
-1. 連這個 repo，Root Directory 設 `extras/dad-tra-line-bot`  
-2. Build：`pip install -r requirements.txt`  
-3. Start：`uvicorn app:app --host 0.0.0.0 --port $PORT`  
-4. 環境變數貼上 `.env` 那些鍵（不要把 `.env` 提交上去）  
-5. 把 LINE Webhook 改成 `https://你的服務網域/callback`  
-6. 再跑一次 `python scripts/create_rich_menu.py`
+見 [DEPLOY-WINDOWS.md](./DEPLOY-WINDOWS.md)（新 GitHub 專案 + Render）。
+
+不要把訂票程式合併進原本的課程 repo。Webhook 改成雲端網址後，即可關掉 ngrok 與電腦。
 
 ## 測試
 
