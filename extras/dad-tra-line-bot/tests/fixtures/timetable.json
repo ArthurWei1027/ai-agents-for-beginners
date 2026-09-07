@@ -1,0 +1,148 @@
+{
+  "TrainTimetables": [
+    {
+      "TrainInfo": {
+        "TrainNo": "101",
+        "TrainTypeCode": "3",
+        "TrainTypeName": { "Zh_tw": "自強" },
+        "SuspendedFlag": 0
+      },
+      "StopTimes": [
+        {
+          "StationID": "3230",
+          "StationName": { "Zh_tw": "豐原" },
+          "ArrivalTime": "08:10",
+          "DepartureTime": "08:12",
+          "SuspendedFlag": 0
+        },
+        {
+          "StationID": "1000",
+          "StationName": { "Zh_tw": "臺北" },
+          "ArrivalTime": "10:05",
+          "DepartureTime": "10:05",
+          "SuspendedFlag": 0
+        }
+      ]
+    },
+    {
+      "TrainInfo": {
+        "TrainNo": "142",
+        "TrainTypeCode": "3",
+        "TrainTypeName": { "Zh_tw": "自強" },
+        "SuspendedFlag": 0
+      },
+      "StopTimes": [
+        {
+          "StationID": "3230",
+          "StationName": { "Zh_tw": "豐原" },
+          "ArrivalTime": "14:10",
+          "DepartureTime": "14:12",
+          "SuspendedFlag": 0
+        },
+        {
+          "StationID": "1000",
+          "StationName": { "Zh_tw": "臺北" },
+          "ArrivalTime": "16:01",
+          "DepartureTime": "16:01",
+          "SuspendedFlag": 0
+        }
+      ]
+    },
+    {
+      "TrainInfo": {
+        "TrainNo": "220",
+        "TrainTypeCode": "4",
+        "TrainTypeName": { "Zh_tw": "莒光" },
+        "SuspendedFlag": 0
+      },
+      "StopTimes": [
+        {
+          "StationID": "3230",
+          "StationName": { "Zh_tw": "豐原" },
+          "ArrivalTime": "15:20",
+          "DepartureTime": "15:22",
+          "SuspendedFlag": 0
+        },
+        {
+          "StationID": "1000",
+          "StationName": { "Zh_tw": "臺北" },
+          "ArrivalTime": "17:40",
+          "DepartureTime": "17:40",
+          "SuspendedFlag": 0
+        }
+      ]
+    },
+    {
+      "TrainInfo": {
+        "TrainNo": "2183",
+        "TrainTypeCode": "6",
+        "TrainTypeName": { "Zh_tw": "區間" },
+        "SuspendedFlag": 0
+      },
+      "StopTimes": [
+        {
+          "StationID": "3230",
+          "StationName": { "Zh_tw": "豐原" },
+          "ArrivalTime": "14:40",
+          "DepartureTime": "14:41",
+          "SuspendedFlag": 0
+        },
+        {
+          "StationID": "1000",
+          "StationName": { "Zh_tw": "臺北" },
+          "ArrivalTime": "17:10",
+          "DepartureTime": "17:10",
+          "SuspendedFlag": 0
+        }
+      ]
+    },
+    {
+      "TrainInfo": {
+        "TrainNo": "408",
+        "TrainTypeCode": "1",
+        "TrainTypeName": { "Zh_tw": "太魯閣" },
+        "SuspendedFlag": 0
+      },
+      "StopTimes": [
+        {
+          "StationID": "3230",
+          "StationName": { "Zh_tw": "豐原" },
+          "ArrivalTime": "13:00",
+          "DepartureTime": "13:02",
+          "SuspendedFlag": 0
+        },
+        {
+          "StationID": "1000",
+          "StationName": { "Zh_tw": "臺北" },
+          "ArrivalTime": "14:30",
+          "DepartureTime": "14:30",
+          "SuspendedFlag": 0
+        }
+      ]
+    },
+    {
+      "TrainInfo": {
+        "TrainNo": "999",
+        "TrainTypeCode": "3",
+        "TrainTypeName": { "Zh_tw": "自強" },
+        "SuspendedFlag": 1
+      },
+      "StopTimes": [
+        {
+          "StationID": "3230",
+          "StationName": { "Zh_tw": "豐原" },
+          "ArrivalTime": "12:00",
+          "DepartureTime": "12:02",
+          "SuspendedFlag": 0
+        },
+        {
+          "StationID": "1000",
+          "StationName": { "Zh_tw": "臺北" },
+          "ArrivalTime": "14:00",
+          "DepartureTime": "14:00",
+          "SuspendedFlag": 0
+        }
+      ]
+    }
+  ]
+}
