@@ -23,6 +23,7 @@ cd extras/dad-tra-line-bot
 python3 -m venv .venv
 source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
+# Windows 必須有 tzdata，否則會出現 Asia/Taipei 時區錯誤
 cp .env.example .env
 # 編輯 .env，填入 LINE 與 TDX 金鑰
 uvicorn app:app --reload --port 8000
