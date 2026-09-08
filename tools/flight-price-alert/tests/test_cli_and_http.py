@@ -78,7 +78,7 @@ class LineNotifierTests(unittest.TestCase):
         def handler(request: httpx.Request) -> httpx.Response:
             self.assertEqual(str(request.url), LINE_PUSH_URL)
             body = request.read()
-            self.assertIn(b"機票價格提醒", body)
+            self.assertIn("機票價格提醒".encode("utf-8"), body)
             self.assertNotIn(b"checkout", body)
             return httpx.Response(200, json={})
 
