@@ -103,6 +103,27 @@ Notion 主頁把讀者分成三種身分，每種有明確「下一步」：
 - Facebook：facebook.com/ceobriancom（自 briankill.com 頁尾取得）
 - 已確認 IG 貼文：https://www.instagram.com/p/DXbyOKsAS-H（「新手先看：兩張免年費里程卡推薦」，Notion 主頁引用）
 - 他自述：「超過 50 趟商務＋頭等的開票案例，在我的 IG 都有貼出」；「幫超過 15 位 20 萬粉以上網紅換過獎勵機票」
-- IG 帳號、Threads 與 Reels 內容：見下方由瀏覽器代理人補充的段落（IG 需登入才能看 Reels，僅能擷取無登入可見的內容）。
+- IG 帳號、Threads 與 Reels 內容：以下由瀏覽器代理人（未登入）擷取，2026-09-08。
 
-<!-- IG_RESEARCH_PLACEHOLDER -->
+### 8.1 帳號
+
+| 平台 | 帳號 | 狀態 |
+|---|---|---|
+| Instagram | https://www.instagram.com/aboutbrian/ | 個人頁被登入牆完全阻擋；只能開單篇貼文（DXbyOKsAS-H：免年費卡如何賺里程，提到 CUBE） |
+| Threads | https://www.threads.net/@aboutbrian（2,946 追蹤者） | 未登入可讀前 3–4 篇，之後被登入牆擋住 |
+| Facebook | https://www.facebook.com/ceobriancom | 未爬（依規則不爬粉專牆） |
+| 個人網站 | briankill.com、ceobrian.com、aboutbrian.pages.dev | 完全開放 |
+
+Threads 自介：「Entrepreneur／指數投資人／里程玩家；每月公開被動收入；用里程帶家人去 30+ 國旅遊」。
+
+### 8.2 Threads 近期貼文（里程相關，未登入可見）
+
+| 日期 | 主題 | 重點 |
+|---|---|---|
+| 2026-08-29 | 15,000 點換 TPE→ICN→KIX 多城市 | 用 15,000 點走台北–首爾–大阪多點行程，成本不到一張單程經濟艙；強調「用錯計畫價值差很多」、不只看大韓/日航/星宇，要看能兌換該航班的所有計畫（#阿拉斯加航空） |
+| 2026-08-28 | 要不要加入 ANA 計畫 | 討論 ANA 里程與其他星盟計畫的取捨、直接買票 vs 里程換票 |
+| 2026-08-26 | 不靠信用卡累積 Rove Miles | 與部落格 /rovemiles/ 同主題，註冊送 500–1,000 點 |
+
+### 8.3 對 Reels 的處理
+
+IG Reels 需登入才能觀看，本次未擷取語音內容。他的短影音多為部落格與 Threads 內容的濃縮版（開票案例、免年費卡、買點促銷），文字版已完整涵蓋在第 3–5 節。若日後要系統性研究 Reels，做法是：登入帳號手動列出貼文網址 → `yt-dlp` 下載 → Whisper 轉寫 → 摘要，屬另一條線，不併入票價監控工具。
