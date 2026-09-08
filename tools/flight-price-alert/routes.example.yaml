@@ -1,0 +1,27 @@
+# Copy to routes.yaml and edit. This tool only checks prices and notifies.
+# It never logs into an OTA, never checks out, and never buys a ticket.
+
+provider: mock
+min_interval_minutes: 30
+currency: TWD
+drop_percent: 10
+snapshot_path: data/snapshot.json
+
+routes:
+  - id: tpe-nrt-below-threshold
+    origin: TPE
+    destination: NRT
+    departure_date: "2026-10-12"
+    return_date: "2026-10-19"
+    max_price: 9000
+    mock_price: 7200
+    mock_airline: CI
+
+  - id: tpe-kix-above-threshold
+    origin: TPE
+    destination: KIX
+    departure_date: "2026-11-05"
+    return_date: "2026-11-10"
+    max_price: 6000
+    mock_price: 9800
+    mock_airline: IT
