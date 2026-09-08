@@ -1,0 +1,86 @@
+# 里程兌換參考表（整理自 BK 公開內容，見 docs/01-bk-miles-method.md）
+# 用途：把「商務艙現金價」換算成「每點價值」，判斷這次該用現金還是里程。
+# 數字會隨計畫改表變動，請定期核對各計畫官網。
+
+point_cost_twd:
+  low: 0.26        # 淘寶平安萬里通 → 飛豬 → Finnair Avios
+  default: 0.40    # LifeMiles / Virgin 促銷買點
+  high: 0.60       # Alaska 買點
+
+# 每個目的地的「商務艙單程」常見兌換選項（points = 每人單程點數，tax_twd = 估計稅費）
+destinations:
+  東京:
+    business:
+      - program: 常見做法（多數計畫）
+        points: 25000
+        tax_twd: 3000
+      - program: BK 較優計畫（課程內容，計畫未公開）
+        points: 16500
+        tax_twd: 900
+      - program: Alaska Atmos Rewards → JAL
+        points: 25000
+        tax_twd: 1500
+    economy:
+      - program: 常見做法
+        points: 17500
+        tax_twd: 3000
+      - program: BK 較優計畫
+        points: 11000
+        tax_twd: 500
+  大阪:
+    business:
+      - program: 常見做法
+        points: 25000
+        tax_twd: 3000
+      - program: BK 較優計畫
+        points: 16500
+        tax_twd: 900
+  福岡:
+    business:
+      - program: 常見做法
+        points: 25000
+        tax_twd: 3000
+      - program: BK 較優計畫
+        points: 16500
+        tax_twd: 900
+  曼谷:
+    business:
+      - program: Asia Miles（國泰經 HKG）
+        points: 25000
+        tax_twd: 2500
+      - program: Finnair Avios（寰宇一家夥伴）
+        points: 22000
+        tax_twd: 2500
+  胡志明市:
+    business:
+      - program: Asia Miles（國泰經 HKG）
+        points: 25000
+        tax_twd: 2500
+  河內:
+    business:
+      - program: Asia Miles（國泰經 HKG）
+        points: 25000
+        tax_twd: 2500
+  峴港:
+    business:
+      - program: Asia Miles（國泰經 HKG）
+        points: 25000
+        tax_twd: 2500
+  富國島:
+    business: []
+  上海:
+    business:
+      - program: Asia Miles（國泰經 HKG）
+        points: 25000
+        tax_twd: 2500
+  北京:
+    business:
+      - program: Asia Miles（國泰經 HKG）
+        points: 25000
+        tax_twd: 2500
+
+# 通用原則（顯示在通知裡的提醒）
+principles:
+  - 先查到里程機位，再轉點／買點。
+  - 里程只換商務或頭等，價值放大 3–5 倍。
+  - 每點價值 < 取得成本 → 用現金；> 取得成本 → 考慮里程。

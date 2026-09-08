@@ -1,0 +1,106 @@
+# 機票監控設定
+# 所有金額單位為 TWD（currency 設定）；日期皆為出發日。
+
+origin:
+  airports: [TPE]          # 主要出發機場
+  currency: TWD
+  gl: tw                   # Google 國家
+  hl: zh-TW                # Google 語言
+  adults: 1
+
+# SerpApi google_travel_explore：一次呼叫回傳「某國家內」多個城市的最低價（未來 6 個月彈性日期）。
+# 每次執行只掃一個國家，輪詢 4 國 → 每國每天約 1 次（每 6 小時一次執行）。
+explore:
+  enabled: true
+  travel_duration: 2       # 1=週末 2=一週 3=兩週
+  stops: 0                 # 0=不限 1=直飛 2=一轉以內
+  areas:
+    - name: 日本
+      kgmid: /m/03_3d
+    - name: 泰國
+      kgmid: /m/07f1x
+    - name: 越南
+      kgmid: /m/01crd5
+    - name: 中國
+      kgmid: /m/0d05w3
+
+# fast-flights（非官方、免費）：每條航線每次執行抽樣幾個出發日。
+sampling:
+  enabled: true
+  trip: one-way            # one-way | round-trip
+  stay_days: 5             # round-trip 時的停留天數
+  min_lead_days: 7         # 最早出發日 = 今天 + 7 天
+  horizon_days: 90         # 最晚出發日 = 今天 + 90 天
+  dates_per_route_per_run: 3
+  max_stops: 1             # 0=只看直飛 1=一轉以內（排除經首爾等繞路組合）
+  business_routes_per_run: 2   # 每次執行抽幾條航線查商務艙現金價（供里程比較）
+
+benchmark:
+  window_days: 60          # 自有歷史滾動視窗
+  min_samples: 5           # 樣本不足時不用中位數規則，只用 Google 區間與硬性底價
+  discount_threshold: 0.15 # 低於中位數 15% 視為便宜
+  zscore_threshold: -2.0   # z-score 低於 -2 視為異常
+  google_low_level: true   # SerpApi price_insights.price_level == "low" 也算
+
+alerts:
+  cooldown_hours: 24       # 同航線同出發日 24 小時內不重發
+  redrop_pct: 0.05         # 除非價格再降 5%
+  max_items_per_message: 8
+
+serpapi:
+  monthly_budget: 250
+  reserve: 10              # 保留額度，達 budget - reserve 後停用 SerpApi
+  confirm_candidates_per_run: 2   # 每次執行最多用 google_flights 精查幾個候選
+
+line:
+  enabled: true
+  quota_stop_at: 190       # 當月已用訊息數達此值即停止推播（免費方案 200）
+
+# 目的地。
+# floor_price = 單程經濟艙「異常低」硬性底價（低於此價一定通知）。這不是常態便宜價，
+#   而是 LCC 促銷等級的價位；常態便宜由歷史中位數與 Google 區間判斷。2026-09 實測常態最低價：
+#   FUK 3,199、KIX 3,518、DMK 3,656、NRT 3,858、SGN/DAD 3,891、PVG 4,835（單程含稅）。
+# routes = 明確的「出發-抵達」配對（虹橋 SHA、羽田 HND 主要對松山 TSA）；未指定則用 origin.airports × airports。
+destinations:
+  - city: 上海
+    country: 中國
+    airports: [PVG, SHA]
+    routes: [TPE-PVG, TSA-SHA]
+    floor_price: 4000
+  - city: 北京
+    country: 中國
+    airports: [PEK]          # 大興 PKX 目前無台灣航線
+    floor_price: 4500
+  - city: 曼谷
+    country: 泰國
+    airports: [BKK, DMK]
+    floor_price: 3000
+  - city: 胡志明市
+    country: 越南
+    airports: [SGN]
+    floor_price: 3200
+  - city: 河內
+    country: 越南
+    airports: [HAN]
+    floor_price: 3200
+  - city: 峴港
+    country: 越南
+    airports: [DAD]
+    floor_price: 3200
+  - city: 富國島
+    country: 越南
+    airports: [PQC]
+    floor_price: 4500
+  - city: 東京
+    country: 日本
+    airports: [NRT, HND]
+    routes: [TPE-NRT, TPE-HND, TSA-HND]
+    floor_price: 3500
+  - city: 大阪
+    country: 日本
+    airports: [KIX]
+    floor_price: 3000
+  - city: 福岡
+    country: 日本
+    airports: [FUK]
+    floor_price: 3000

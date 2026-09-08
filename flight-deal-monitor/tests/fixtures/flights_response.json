@@ -1,0 +1,68 @@
+{
+  "search_metadata": {"status": "Success"},
+  "best_flights": [
+    {
+      "flights": [
+        {
+          "departure_airport": {"name": "Taiwan Taoyuan International Airport", "id": "TPE", "time": "2026-10-15 07:55"},
+          "arrival_airport": {"name": "Suvarnabhumi Airport", "id": "BKK", "time": "2026-10-15 10:40"},
+          "duration": 225,
+          "airplane": "Boeing 777",
+          "airline": "THAI",
+          "travel_class": "Economy",
+          "flight_number": "TG 633"
+        }
+      ],
+      "total_duration": 225,
+      "price": 5788,
+      "type": "One way"
+    }
+  ],
+  "other_flights": [
+    {
+      "flights": [
+        {
+          "departure_airport": {"name": "Taiwan Taoyuan International Airport", "id": "TPE", "time": "2026-10-15 10:20"},
+          "arrival_airport": {"name": "Mactan-Cebu", "id": "CEB", "time": "2026-10-15 13:00"},
+          "duration": 160,
+          "airline": "Cebu Pacific",
+          "travel_class": "Economy",
+          "flight_number": "5J 311"
+        },
+        {
+          "departure_airport": {"name": "Mactan-Cebu", "id": "CEB", "time": "2026-10-15 20:00"},
+          "arrival_airport": {"name": "Suvarnabhumi Airport", "id": "BKK", "time": "2026-10-15 23:55"},
+          "duration": 235,
+          "airline": "Cebu Pacific",
+          "travel_class": "Economy",
+          "flight_number": "5J 931"
+        }
+      ],
+      "layovers": [{"duration": 420, "name": "Mactan-Cebu", "id": "CEB"}],
+      "total_duration": 815,
+      "price": 5897,
+      "type": "One way"
+    },
+    {
+      "flights": [
+        {
+          "departure_airport": {"name": "Taiwan Taoyuan International Airport", "id": "TPE", "time": "2026-10-15 08:00"},
+          "arrival_airport": {"name": "Suvarnabhumi Airport", "id": "BKK", "time": "2026-10-15 10:55"},
+          "duration": 235,
+          "airline": "EVA Air",
+          "travel_class": "Economy",
+          "flight_number": "BR 211"
+        }
+      ],
+      "total_duration": 235,
+      "price": 6211,
+      "type": "One way"
+    }
+  ],
+  "price_insights": {
+    "lowest_price": 5788,
+    "price_level": "low",
+    "typical_price_range": [6500, 9500],
+    "price_history": [[1757203200, 6900], [1757289600, 6400], [1757376000, 5788]]
+  }
+}
