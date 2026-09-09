@@ -6,6 +6,7 @@ from typing import Any, Optional
 import requests
 
 from ..models import MilesComparison, Verdict
+from ..sources.seats_aero import AwardSeat
 
 log = logging.getLogger(__name__)
 
@@ -39,7 +40,21 @@ def _deal_line(v: Verdict) -> str:
     return " ".join(parts)
 
 
-def build_text_message(deals: list[Verdict], miles: list[MilesComparison], title: str = "✈️ 機票低價提醒") -> dict[str, Any]:
+def _award_lines(award_seats: list[AwardSeat]) -> list[str]:
+    if not award_seats:
+        return []
+    lines = ["", "🎟️ 商務艙里程機位（seats.aero）"]
+    for s in award_seats[:6]:
+        lines.append(f"· {s.as_text()}")
+    return lines
+
+
+def build_text_message(
+    deals: list[Verdict],
+    miles: list[MilesComparison],
+    title: str = "✈️ 機票低價提醒",
+    award_seats: Optional[list[AwardSeat]] = None,
+) -> dict[str, Any]:
     lines = [title]
     for i, v in enumerate(deals, 1):
         lines.append(f"{i}. {_deal_line(v)}")
@@ -51,6 +66,7 @@ def build_text_message(deals: list[Verdict], miles: list[MilesComparison], title
         lines.append("💺 商務艙：現金 vs 里程")
         for m in miles:
             lines.append(f"· {m.city}：{m.as_text()}")
+    lines.extend(_award_lines(award_seats or []))
     text = "\n".join(lines)
     return {"type": "text", "text": text[:4900]}
 
@@ -97,8 +113,12 @@ def _bubble(v: Verdict) -> dict[str, Any]:
     }
 
 
-def build_flex_message(deals: list[Verdict], miles: list[MilesComparison]) -> list[dict[str, Any]]:
-    """Flex carousel (max 12 bubbles) + optional text with miles comparison. Both count as ONE push."""
+def build_flex_message(
+    deals: list[Verdict],
+    miles: list[MilesComparison],
+    award_seats: Optional[list[AwardSeat]] = None,
+) -> list[dict[str, Any]]:
+    """Flex carousel (max 12 bubbles) + optional text with miles / award seats. One push."""
     messages: list[dict[str, Any]] = []
     if deals:
         alt = f"機票低價提醒：{deals[0].observation.city} NT${deals[0].observation.price:,} 等 {len(deals)} 筆"
@@ -109,11 +129,13 @@ def build_flex_message(deals: list[Verdict], miles: list[MilesComparison]) -> li
                 "contents": {"type": "carousel", "contents": [_bubble(v) for v in deals[:12]]},
             }
         )
+    extra: list[str] = []
     if miles:
-        lines = ["💺 商務艙：現金 vs 里程（BK 每點價值法）"]
-        for m in miles:
-            lines.append(f"· {m.city}：{m.as_text()}")
-        messages.append({"type": "text", "text": "\n".join(lines)[:4900]})
+        extra.append("💺 商務艙：現金 vs 里程（BK 每點價值法）")
+        extra.extend(f"· {m.city}：{m.as_text()}" for m in miles)
+    extra.extend(_award_lines(award_seats or []))
+    if extra:
+        messages.append({"type": "text", "text": "\n".join(extra).lstrip()[:4900]})
     return messages
 
 

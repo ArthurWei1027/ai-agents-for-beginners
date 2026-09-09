@@ -60,7 +60,7 @@ SerpApi 達 240 次自動停用，`fast-flights` 全權接手；LINE 達 190 則
 
 ## 程式碼位置與搬移
 
-程式碼目前在本分支 `flight-deal-monitor/`（自包含，不依賴本 repo 其他檔案）。搬到獨立 repo：
+程式碼目前在本分支 `flight-deal-monitor/`（自包含，不依賴本 repo 其他檔案）。在獨立 repo 建立前，本 fork 根目錄的 `.github/workflows/flight-deal-monitor.yml` 會直接跑這個資料夾（回寫只動 `flight-deal-monitor/data/`）。搬到獨立 repo：
 
 ```bash
 # 在本 repo
@@ -73,7 +73,7 @@ git push git@github.com:<you>/flight-deal-monitor.git fdm-export:main
 
 ## 後續可做
 
-- seats.aero Pro：`SeatsAeroSource.cached_search()` 已實作，接上 scan 流程即可在有商務里程機位時一併通知（需 US$9.99/月）。
+- seats.aero Pro：已接入 scan（有 `SEATS_AERO_API_KEY` 才查；每次 2 條航線商務艙機位，附在低價通知裡）。
 - 來回票模式：`sampling.trip: round-trip` + `stay_days`。
 - 加 Telegram/ntfy 備援通知（免費無上限）。
 - IG／Threads 內容監看：追蹤 BK 新貼文中的促銷買點資訊（另一條線，勿與票價監控混在一起）。

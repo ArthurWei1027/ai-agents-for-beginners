@@ -21,10 +21,14 @@ class AwardSeat:
     seats: int
     airlines: str
     direct: bool
+    origin: str = ""
+    destination: str = ""
+    city: str = ""
 
     def as_text(self) -> str:
         d = "直飛" if self.direct else "轉機"
-        return f"{self.date} {self.source} {self.cabin} {self.miles:,} 哩 x{self.seats} {self.airlines} {d}"
+        route = f"{self.city}（{self.origin}→{self.destination}） " if self.origin else ""
+        return f"{route}{self.date} {self.source} {self.cabin} {self.miles:,} 哩 x{self.seats} {self.airlines} {d}"
 
 
 CABIN_FIELD = {"business": "J", "first": "F", "premium-economy": "W", "economy": "Y"}

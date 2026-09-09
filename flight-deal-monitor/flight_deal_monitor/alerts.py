@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Iterable
 
 from .config import Settings
-from .models import Verdict, utcnow_iso
+from .models import Verdict
 from .storage import State
 
 
@@ -72,6 +72,6 @@ class AlertFilter:
         return out
 
     def mark_sent(self, verdicts: Iterable[Verdict]) -> None:
-        at = utcnow_iso()
+        at = self.now.astimezone(timezone.utc).replace(microsecond=0).isoformat()
         for v in verdicts:
             self.state.record_alert(v.observation.alert_key, v.observation.route_key, v.observation.price, at)

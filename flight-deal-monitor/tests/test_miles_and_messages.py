@@ -4,6 +4,7 @@ from flight_deal_monitor.miles_value import compare_cash_vs_miles, miles_equival
 from flight_deal_monitor.models import Observation, Verdict
 from flight_deal_monitor.notifiers import build_flex_message, build_text_message
 from flight_deal_monitor.notifiers.line import LineNotifier, google_flights_url
+from flight_deal_monitor.sources.seats_aero import AwardSeat
 
 
 def test_compare_picks_best_option_and_recommends(settings):
@@ -58,6 +59,26 @@ def test_flex_message_structure(settings):
     bubble = flex["contents"]["contents"][0]
     assert bubble["footer"]["contents"][0]["action"]["uri"].startswith("https://www.google.com/travel/flights")
     json.dumps(flex)  # serialisable
+
+
+def test_text_message_includes_award_seats():
+    seat = AwardSeat(
+        date="2026-11-01",
+        source="alaska",
+        cabin="J",
+        miles=16500,
+        taxes=900,
+        seats=2,
+        airlines="JL",
+        direct=True,
+        origin="TPE",
+        destination="NRT",
+        city="東京",
+    )
+    msg = build_text_message([_deal()], [], award_seats=[seat])
+    assert "商務艙里程機位" in msg["text"]
+    assert "東京（TPE→NRT）" in msg["text"]
+    assert "16,500" in msg["text"]
 
 
 def test_google_flights_url_encodes():

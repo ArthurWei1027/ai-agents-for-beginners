@@ -18,6 +18,7 @@ GitHub Actions cron (每 6h)
        ├─ SerpApi google_flights          ── 精查最多 2 個候選，附 Google price_insights
        ├─ AlertFilter                     ── 同航線 24h 冷卻，除非再降 5%；每則最多 8 筆
        ├─ miles_value                     ── (商務現金 − 稅) ÷ 點數 = 每點價值 vs 取得成本 0.26–0.6
+       ├─ seats.aero（選配）              ── 有 API key 才查商務艙里程機位，附在通知裡
        └─ LineNotifier                    ── Flex carousel + 文字，一次 push
 ```
 
@@ -66,10 +67,13 @@ python -m flight_deal_monitor notify-test
 
 ### GitHub Actions
 
-1. 這個資料夾放到獨立 repo 的根目錄（`.github/workflows/monitor.yml` 才會生效）。
-2. Settings → Secrets and variables → Actions 加入上表變數。
-3. Settings → Actions → General → Workflow permissions 選 **Read and write**（回寫 `data/`）。
-4. Actions → flight-deal-monitor → Run workflow（可勾 dry_run）手動跑第一次。
+**現在（本課程 fork）**：根目錄已有 `.github/workflows/flight-deal-monitor.yml`，會在 `flight-deal-monitor/` 目錄執行。到這個 fork 的 Settings → Secrets 加入上表變數後，Actions → flight-deal-monitor → Run workflow（可勾 dry_run）即可。回寫只動 `flight-deal-monitor/data/`。
+
+**搬到獨立 repo 後**：把這個資料夾當成 repo 根目錄（`.github/workflows/monitor.yml` 才會生效），其餘步驟相同。
+
+1. Settings → Secrets and variables → Actions 加入上表變數。
+2. Settings → Actions → General → Workflow permissions 選 **Read and write**（回寫 `data/`）。
+3. Actions → flight-deal-monitor → Run workflow（可勾 dry_run）手動跑第一次。
 
 ## 設定檔
 
@@ -100,7 +104,7 @@ python -m flight_deal_monitor notify-test
 ```
 
 每點價值 > 取得成本 → 用里程划算；反之用現金。原則：**先查到里程機位，再轉點／買點。**
-有 `SEATS_AERO_API_KEY` 時可用 `flight_deal_monitor.sources.seats_aero.SeatsAeroSource.cached_search()` 查商務艙里程機位（Pro、個人用途）。
+有 `SEATS_AERO_API_KEY` 時，scan 會自動對輪詢中的 2 條航線查商務艙里程機位，低價通知裡一併附上最低哩數機位（Pro、個人用途）。沒有 key 就整段跳過。
 
 ## 測試
 

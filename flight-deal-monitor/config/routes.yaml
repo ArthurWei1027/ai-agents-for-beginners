@@ -56,6 +56,13 @@ line:
   enabled: true
   quota_stop_at: 190       # 當月已用訊息數達此值即停止推播（免費方案 200）
 
+# seats.aero Partner API（需 SEATS_AERO_API_KEY，Pro ~US$9.99/月）。沒有 key 就整段跳過。
+seats_aero:
+  enabled: true
+  cabin: business
+  routes_per_run: 2        # 每次執行查幾條航線的商務艙里程機位
+  max_seats_per_route: 3   # 每條航線最多帶幾筆最低哩數機位進通知
+
 # 目的地。
 # floor_price = 單程經濟艙「異常低」硬性底價（低於此價一定通知）。這不是常態便宜價，
 #   而是 LCC 促銷等級的價位；常態便宜由歷史中位數與 Google 區間判斷。2026-09 實測常態最低價：

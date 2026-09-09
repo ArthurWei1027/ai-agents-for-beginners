@@ -13,6 +13,8 @@ def test_default_config_routes(settings):
     assert settings.destination_for_airport("DMK").city == "曼谷"
     assert settings.destination_for_city("富國島").floor_price == 4500
     assert len(settings.destinations) == 10
+    assert settings.section("seats_aero").get("enabled") is True
+    assert settings.section("seats_aero").get("routes_per_run") == 2
 
 
 def test_bad_route_format(tmp_path):

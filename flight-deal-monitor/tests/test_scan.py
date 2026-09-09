@@ -3,6 +3,7 @@ from datetime import date
 
 from flight_deal_monitor.models import Observation
 from flight_deal_monitor.scan import Scanner, sample_dates
+from flight_deal_monitor.sources.seats_aero import AwardSeat
 from flight_deal_monitor.storage import PriceStore, State
 
 
@@ -128,3 +129,52 @@ def test_quota_exhaustion_degrades_gracefully(settings, monkeypatch, fake_sessio
     assert report.serpapi_used_this_run == 0
     assert any("budget" in n for n in report.notes)
     assert report.deals_sent                           # fast-flights still produced deals
+
+
+class FakeSeats:
+    def __init__(self):
+        self.calls = []
+
+    def cached_search(self, origin, destination, start_date, end_date, cabin="business", take=100):
+        self.calls.append((origin, destination, start_date, end_date, cabin))
+        return [
+            AwardSeat(
+                date="2026-11-01",
+                source="alaska",
+                cabin="J",
+                miles=16500,
+                taxes=900,
+                seats=2,
+                airlines="JL",
+                direct=True,
+            )
+        ]
+
+
+def test_scan_wires_seats_aero_when_key_present(settings, monkeypatch, capsys):
+    monkeypatch.setenv("SEATS_AERO_API_KEY", "sk-test")
+    monkeypatch.delenv("SERPAPI_KEY", raising=False)
+    monkeypatch.delenv("LINE_CHANNEL_ACCESS_TOKEN", raising=False)
+    seats = FakeSeats()
+    sc = Scanner(
+        settings,
+        dry_run=True,
+        use_serpapi=False,
+        fast_source=FakeFast(),
+        seats_source=seats,
+        today=date(2026, 9, 8),
+    )
+    report = sc.run()
+    assert seats.calls, "should query seats.aero when adapter is injected"
+    assert report.award_seats
+    assert report.award_seats[0].origin and report.award_seats[0].city
+    out = capsys.readouterr().out
+    assert "里程機位" in out and "16500" in out.replace(",", "")
+
+
+def test_scan_skips_seats_aero_without_key(settings, monkeypatch):
+    monkeypatch.delenv("SEATS_AERO_API_KEY", raising=False)
+    sc = Scanner(settings, dry_run=True, use_serpapi=False, fast_source=FakeFast(), today=date(2026, 9, 8))
+    report = sc.run()
+    assert sc.seats is None
+    assert report.award_seats == []

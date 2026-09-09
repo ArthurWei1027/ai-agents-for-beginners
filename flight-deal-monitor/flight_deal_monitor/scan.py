@@ -12,7 +12,7 @@ from .miles_value import compare_cash_vs_miles, miles_equivalent_cash
 from .models import MilesComparison, Observation, Verdict
 from .notifiers import ConsoleNotifier, LineNotifier, build_flex_message, build_text_message
 from .quota import SerpApiQuota
-from .sources import FastFlightsSource, SerpApiExploreSource, SerpApiFlightsSource
+from .sources import AwardSeat, FastFlightsSource, SeatsAeroSource, SerpApiExploreSource, SerpApiFlightsSource
 from .sources.serpapi_client import QuotaExhausted, SerpApiClient, SerpApiError
 from .storage import PriceStore, State
 
@@ -25,6 +25,7 @@ class ScanReport:
     verdicts: list[Verdict] = field(default_factory=list)
     deals_sent: list[Verdict] = field(default_factory=list)
     miles: list[MilesComparison] = field(default_factory=list)
+    award_seats: list[AwardSeat] = field(default_factory=list)
     serpapi_used_this_run: int = 0
     serpapi_used_month: int = 0
     notified: bool = False
@@ -33,7 +34,7 @@ class ScanReport:
     def summary(self) -> str:
         return (
             f"observations={len(self.observations)} deals={sum(1 for v in self.verdicts if v.is_deal)} "
-            f"sent={len(self.deals_sent)} miles_cmp={len(self.miles)} "
+            f"sent={len(self.deals_sent)} miles_cmp={len(self.miles)} award={len(self.award_seats)} "
             f"serpapi_run={self.serpapi_used_this_run} serpapi_month={self.serpapi_used_month} notified={self.notified}"
         )
 
@@ -65,6 +66,8 @@ class Scanner:
         fast_source: Any = None,
         serpapi_session: Any = None,
         line_session: Any = None,
+        seats_source: Any = None,
+        seats_session: Any = None,
     ):
         self.settings = settings
         self.dry_run = dry_run
@@ -81,6 +84,9 @@ class Scanner:
         if use_fast_flights:
             self.fast = fast_source or FastFlightsSource(settings)
         self.line_session = line_session
+        self.seats: Any = seats_source
+        if self.seats is None and settings.seats_aero_key and settings.section("seats_aero").get("enabled", True):
+            self.seats = SeatsAeroSource(settings.seats_aero_key, session=seats_session)
 
     # ------------------------------------------------------------------ collection
     def _collect_explore(self, report: ScanReport) -> list[Observation]:
@@ -152,6 +158,35 @@ class Scanner:
         report.notes.append(f"business: {len(out)} 筆")
         return out
 
+    def _collect_award_seats(self, report: ScanReport) -> list[AwardSeat]:
+        """Optional seats.aero Partner API: business award space on a rotating subset of routes."""
+        cfg = self.settings.section("seats_aero")
+        if self.seats is None or not cfg.get("enabled", True):
+            return []
+        routes = self.settings.all_routes()
+        if not routes:
+            return []
+        n = int(cfg.get("routes_per_run", 2))
+        per_route = int(cfg.get("max_seats_per_route", 3))
+        start = self.state.next_index("seats_aero", len(routes))
+        picked = [routes[(start + i) % len(routes)] for i in range(min(n, len(routes)))]
+        samp = self.settings.section("sampling")
+        lead = int(samp.get("min_lead_days", 7))
+        horizon = int(samp.get("horizon_days", 90))
+        start_date = (self.today + timedelta(days=lead)).isoformat()
+        end_date = (self.today + timedelta(days=horizon)).isoformat()
+        cabin = str(cfg.get("cabin", "business"))
+        out: list[AwardSeat] = []
+        for dest, origin, airport in picked:
+            found = self.seats.cached_search(origin, airport, start_date, end_date, cabin=cabin) or []
+            for s in found[:per_route]:
+                s.origin = origin
+                s.destination = airport
+                s.city = dest.city
+                out.append(s)
+        report.notes.append(f"seats.aero: {len(out)} 筆（{len(picked)} 條航線）")
+        return out
+
     # ------------------------------------------------------------------ confirmation
     def _confirm(self, candidates: list[Verdict], benchmark: Benchmark, report: ScanReport) -> list[Verdict]:
         """Re-check top candidates with SerpApi google_flights to attach Google's price_insights."""
@@ -215,6 +250,7 @@ class Scanner:
         explore_obs = self._collect_explore(report)
         sample_obs = self._collect_sampling(report)
         business_obs = self._collect_business(report)
+        report.award_seats = self._collect_award_seats(report)
         new_obs = explore_obs + sample_obs + business_obs
         report.observations.extend(new_obs)
 
@@ -229,10 +265,11 @@ class Scanner:
 
         if to_send:
             miles_for_msg = report.miles[:4]
+            seats_for_msg = report.award_seats[:6]
             notifier: Any
             if self.dry_run or not (self.settings.line_token and self.settings.line_user_id):
                 notifier = ConsoleNotifier()
-                messages = [build_text_message(to_send, miles_for_msg)]
+                messages = [build_text_message(to_send, miles_for_msg, award_seats=seats_for_msg)]
                 if not self.dry_run:
                     report.notes.append("LINE 未設定（LINE_CHANNEL_ACCESS_TOKEN / LINE_USER_ID），改印到主控台")
             else:
@@ -243,7 +280,7 @@ class Scanner:
                     quota_stop_at=int(line_cfg.get("quota_stop_at", 190)),
                     session=self.line_session,
                 )
-                messages = build_flex_message(to_send, miles_for_msg)
+                messages = build_flex_message(to_send, miles_for_msg, award_seats=seats_for_msg)
             ok = notifier.send(messages)
             report.notified = ok and not self.dry_run
             if ok and not self.dry_run:
