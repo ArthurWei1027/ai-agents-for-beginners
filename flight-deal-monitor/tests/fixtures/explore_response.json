@@ -1,0 +1,57 @@
+{
+  "search_metadata": {"status": "Success"},
+  "destinations": [
+    {
+      "destination_id": "/m/07dfk",
+      "name": "Tokyo",
+      "country": "Japan",
+      "destination_airport": {"code": "NRT"},
+      "start_date": "2026-11-03",
+      "end_date": "2026-11-10",
+      "flight_price": 7800,
+      "flight_duration": 195,
+      "number_of_stops": 0,
+      "airline": "Scoot",
+      "airline_code": "TR"
+    },
+    {
+      "destination_id": "/m/0dqyw",
+      "name": "Osaka",
+      "country": "Japan",
+      "destination_airport": {"code": "KIX"},
+      "start_date": "2026-10-21",
+      "end_date": "2026-10-28",
+      "flight_price": 6100,
+      "flight_duration": 170,
+      "number_of_stops": 0,
+      "airline": "Peach",
+      "airline_code": "MM"
+    },
+    {
+      "destination_id": "/m/0gp5l6",
+      "name": "Fukuoka",
+      "country": "Japan",
+      "destination_airport": {"code": "FUK"},
+      "start_date": "2026-12-02",
+      "end_date": "2026-12-09",
+      "flight_price": 5400,
+      "flight_duration": 150,
+      "number_of_stops": 0,
+      "airline": "Tigerair Taiwan",
+      "airline_code": "IT"
+    },
+    {
+      "destination_id": "/m/0212s4",
+      "name": "Sapporo",
+      "country": "Japan",
+      "destination_airport": {"code": "CTS"},
+      "start_date": "2026-11-15",
+      "end_date": "2026-11-22",
+      "flight_price": 9900,
+      "flight_duration": 240,
+      "number_of_stops": 0,
+      "airline": "EVA Air",
+      "airline_code": "BR"
+    }
+  ]
+}

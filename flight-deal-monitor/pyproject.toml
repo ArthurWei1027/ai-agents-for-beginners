@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "flight-deal-monitor"
+version = "0.1.0"
+description = "TPE 出發機票低價監控（Google Flights 基準 + 自有歷史）與 LINE 官方帳號通知，含 BK 里程價值比較"
+requires-python = ">=3.12"
+dependencies = [
+  "requests>=2.31",
+  "PyYAML>=6.0",
+  "fast-flights>=3.1.0",
+  "typing_extensions>=4.8",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+flight-deal-monitor = "flight_deal_monitor.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["flight_deal_monitor*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
